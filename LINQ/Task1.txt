@@ -1,0 +1,501 @@
+problem1
+
+ List<int> numbers = [3, 18, 7, 42, 10, 5, 29, 14, 6, 100];
+
+ // Write the query using Query Syntax
+
+ var numbersofeven = from n in numbers
+                     where n % 2 == 0 && n > 10
+                     orderby n descending
+                     select n;
+ Console.WriteLine("The query using Query Syntax");
+ foreach ( int n in numbersofeven)
+ {
+     Console.WriteLine(n);
+ }
+
+ Console.WriteLine("_____________________________________________________");
+
+ //Write the same query using Fluent Syntax
+
+ var numbersofeven2 = numbers.Where(n  => n % 2 == 0 && n >10 ).OrderByDescending(n => n);
+ Console.WriteLine("The same query using Fluent Syntax");
+ foreach ( int n in numbersofeven2)
+ {
+     Console.WriteLine(n);
+ }
+
+*********************************************************************************************************************************
+
+problem2
+
+ List<Product> products =
+ [
+     new(1,"Laptop", 1200m,"Electronics"),
+     new(2,"Phone", 800m,"Electronics"),
+     new(3,"Desk", 350m,"Furniture"),
+     new(4,"Chair", 150m,"Furniture"),
+     new(5,"Headphones", 200m,"Electronics"),
+ ];
+ Console.WriteLine("the first Electronics product");
+ var queryoffirstelectronics = products.FirstOrDefault(x => x.Category == "Electronics");
+
+ if (queryoffirstelectronics == null)
+ {
+     Console.WriteLine("product is null (No match found)");
+ }
+ else
+ {
+     Console.WriteLine(queryoffirstelectronics);
+ }
+ Console.WriteLine("===============================================");
+
+ Console.WriteLine("the last product with Price > 1000");
+ var query2 = products.LastOrDefault(x => x.Price > 1000);
+ if (query2 == null)
+ {
+     Console.WriteLine("product is null (No match found)");
+ }
+ else
+ {
+     Console.WriteLine(query2);
+ }
+ Console.WriteLine("===============================================");
+
+ Console.WriteLine("the single Furniture item with Price > 300");
+
+ var query3 = products.SingleOrDefault(x => x.Category== "Furniture" && x.Price > 300);
+ if (query3 == null)
+ {
+     Console.WriteLine("product is null (No match found)");
+ }
+ else
+ {
+     Console.WriteLine(query3);
+ }
+ Console.WriteLine("===============================================");
+
+
+ Console.WriteLine("the element at index 3");
+
+ var query4 = products.ElementAtOrDefault(3);
+ if (query4 == null)
+ {
+     Console.WriteLine("product is null (No match found)");
+ }
+ else
+ {
+     Console.WriteLine(query4);
+ }
+ Console.WriteLine("===============================================");
+
+*********************************************************************************************************************************
+
+problem3
+
+var query1 = products.All(x => x.Price > 100);
+Console.WriteLine($"Are ALL products priced above 100?{ query1}");
+
+var query2 = products.Any(x => x.Category =="Gaming");
+Console.WriteLine($"Is THERE ANY product in the \"Gaming\" category?{query2}");
+
+var chair = new Product(4, "Chair", 150m, "Furniture");
+var query3 = products.Contains(chair);
+Console.WriteLine($"Does the collection CONTAIN a product named \"Chair\"?{query3}");
+
+var query4 = products.All(x => (x.Category== "Electronics" && x.Price > 500));
+Console.WriteLine($"Are ALL Electronics products priced above 500?{query4}");
+
+
+var query5 = products.Any(x => (x.Price < 200));
+Console.WriteLine($"Is there ANY product cheaper than 200?{query5}");
+
+
+*********************************************************************************************************************************
+problem4
+
+
+// Explain the difference between ToDictionary and ToLookup in a comment?
+//ToDictionary =>  exception لازم تحدد مين ھو المفتاح .ولو فيه مفاتيح متكرره، الميثود دى بتضؤب  
+//ToLookup=>   بتسمح بإن المفتاح الواحد يكون له اكتر من  قيمه بشكل افتراضى
+// => امن اكتر مع ال Exception 
+
+var query1 = products.ToArray();
+           
+
+
+var query2 = products.ToDictionary(x => x.Id);
+           
+
+var productNames = products.Select(p => p.Name).ToHashSet();
+
+
+
+var query4 = products.ToLookup(x => x.Category);
+var Lookup = query4["Electronics"];
+           
+foreach( var product in Lookup)
+{
+    Console.WriteLine($" {product.Name}");
+}
+
+//⟢ What exception does ToDictionary throw if keys are duplicated?  => ArgumentException
+//⟢ How does ToLookup handle duplicate keys differently? =>  بتسمح بإن المفتاح الواحد يكون له اكتر من  قيمه بشكل افتراضى
+
+
+*********************************************************************************************************************************
+
+
+problem5
+
+            List<string> orders = ["ORD-001","ORD-002","ORD-003","ORD-004",
+                                      "ORD-005","ORD-006","ORD-007"];
+            Console.WriteLine("Get Page 1 (items 1–3)");
+            Console.WriteLine("+++++++++++++++++++++++++++++");
+            var query1 = orders.Take(3).ToList();
+            foreach (var ord in query1)
+            {
+                Console.WriteLine(ord);
+            }
+            Console.WriteLine("+++++++++++++++++++++++++++++");
+            Console.WriteLine("Get Page 2 (items 4–6)");
+            Console.WriteLine("+++++++++++++++++++++++++++++");
+            var query2 = orders.SkipLast(1).TakeLast(3).ToList();
+            foreach (var ord in query2)
+            {
+                Console.WriteLine(ord);
+            }
+
+            Console.WriteLine("+++++++++++++++++++++++++++++");
+            Console.WriteLine("Get the last 2 orders ");
+            Console.WriteLine("+++++++++++++++++++++++++++++");
+
+            var query3 = orders.TakeLast(2).ToList();
+            foreach (var ord in query3)
+            {
+                Console.WriteLine(ord);
+            }
+
+            Console.WriteLine("+++++++++++++++++++++++++++++");
+            Console.WriteLine("Drop the first and last order");
+            Console.WriteLine("+++++++++++++++++++++++++++++");
+
+            var query4 = orders.Skip(1).SkipLast(1).ToList();
+            foreach (var ord in query4)
+            {
+                Console.WriteLine(ord);
+            }
+
+
+
+
+
+*********************************************************************************************************************************
+problem 6
+
+            List<Employee> employees =
+           [
+                new("Ali","Engineering", 9000m),
+                 new("Sara","Engineering", 8500m),
+                 new("Omar","HR", 6000m),
+                 new("Mona","HR", 6200m),
+                 new("Yara","Marketing", 7000m),
+                 new("Karim","Marketing", 7500m),
+                 new("Nada","Engineering", 9500m),
+
+             ];
+            Console.WriteLine("Project to anonymous type: { FullName = Name.ToUpper(), Salary }");
+            var query1 = employees.Select(x => new
+            {
+                FullName = x.Name.ToUpper(),
+                 x.Salary
+            });
+            foreach (var emp in query1)
+            { 
+                Console.WriteLine($"  { emp.FullName}  Salary => {emp.Salary} ");
+            }
+            Console.WriteLine("__________________________________________");
+            Console.WriteLine("Project to a formatted string: \"Ali works in Engineering — EGP 9,000\"");
+
+            var query2 = employees.Select(x => new
+            {
+                FullName = x.Name,
+                x.Salary,
+                x.Department
+            });
+            foreach (var emp in query2)
+            {
+                Console.WriteLine($"  {emp.FullName} works in {emp.Department} — EGP {emp.Salary} ");
+            }
+
+            Console.WriteLine("__________________________________________");
+            Console.WriteLine("Sort by Salary descending, then use indexed Select to add Rank:\r\n// { Rank = index + 1, Name, Salary }");
+
+            var query3 = employees.OrderByDescending(X => X.Salary).Select((x, index) => new
+            {
+                Rank = index +1,
+                x.Name,
+                x.Salary
+            });
+
+            foreach (var emp in query3)
+            {
+                Console.WriteLine($" Rank= {emp.Rank} , {emp.Name} ,{emp.Salary} ");
+            }
+            Console.WriteLine("__________________________________________");
+            Console.WriteLine("Project each employee to include a \"SeniorityLevel\" property:");
+            var query4 = employees.Select(x => new
+            {
+                FirstName = x.Name,
+                x.Salary,
+                SeniorityLevel=x.Salary >= 9000 ? "Senior ":
+                               x.Salary >= 7000 ? "Mid-Level" : "Junior"
+
+            });
+
+
+            foreach (var emp in query4)
+            {
+                Console.WriteLine($"{emp.FirstName} salary => {emp.Salary} => {emp.SeniorityLevel} ");
+            }
+
+
+
+*********************************************************************************************************************************
+
+problem7
+
+
+
+
+            List<int> scores = [88, 92, 75, 60, 55, 80, 91, 45];
+            Console.WriteLine("collect scores until one drops below 70");
+            Console.WriteLine("+++++++++++++++++++++++++++++");
+            var query1 = scores.TakeWhile(x => x >= 70);
+            foreach (var ord in query1)
+                {
+                    Console.WriteLine(ord);
+                }
+
+                Console.WriteLine("+++++++++++++++++++++++++++++");
+            Console.WriteLine("skip low scores and grab the rest\r\nonce a score ≥ 70 appears.");
+            Console.WriteLine("+++++++++++++++++++++++++++++");
+            var query2 = scores.SkipWhile(x => x >= 70);
+            foreach (var ord in query2)
+            {
+                Console.WriteLine(ord);
+            }
+
+
+*********************************************************************************************************************************
+
+
+problem 8
+
+
+
+var query = from employee in employees
+            group employee by employee.Department;
+           
+foreach (var group in query) 
+{ 
+    Console.WriteLine($"=> {group.Key} => count =>{group.Count()} Average => {group.Average(emp => emp.Salary)} ");
+}
+
+var highestBudgetDept = employees.GroupBy(e => e.Department)
+    .Select(g => new
+            {
+                   DeptName = g.Key,
+                   TotalBudget = g.Sum(e => e.Salary)
+            })
+             .OrderByDescending(x => x.TotalBudget)
+             .FirstOrDefault();
+Console.WriteLine("++++++++++++++++++++++++++++++++++++");
+Console.WriteLine($"Highest Budget: {highestBudgetDept.DeptName} with total {highestBudgetDept.TotalBudget}");
+
+var query2 = employees.GroupBy(e => e.Department)
+                       .Select(g => new
+                       {
+                        Department = g.Key,
+                        Employees = g.OrderByDescending(e => e.Salary)
+                        });
+Console.WriteLine("++++++++++++++++++++++++++++++++++++");
+foreach (var group in query2)
+{
+    Console.WriteLine($"Department: {group.Department}");
+    foreach (var emp in group.Employees)
+    {
+        Console.WriteLine($"{emp.Name}: {emp.Salary}");
+    }
+}
+
+
+*********************************************************************************************************************************
+
+problem 9
+
+
+ List<int> nums = [1, 2, 3, 4, 5];
+ var query = nums.Where(n => n > 2);
+ var query1 = nums.Where(n => n > 2).ToList(); // ← query defined here
+
+ nums.Add(10); // ← source modified AFTER query
+
+ foreach (var n in query)
+     Console.Write(n + " ");
+ Console.WriteLine("\n After using ToList  ");
+ foreach (var n in query1) 
+     Console.Write(n + " ");
+ // Q: What is printed? Why?
+ // =>>  3  4   5  10  (Deferred Execution) وطبعا الكود مش بيتنفذ فى وقتها ودا بسبب انها  Where  لان هنا عندى  جمله 
+ // Q: How would using .ToList() right after .Where(...) change the result?
+ // =>> 3 4 5           بتعمل تنفيذ فورى ومبتستناش  method Immediate Execution  ودا لانى استخدمت 
+ // Q: Name 3 LINQ operators that trigger immediate execution.
+ // 1 => Conversion Operators
+ // 2 => Element Operators
+ // 3 => Aggregate Operators
+
+
+*********************************************************************************************************************************
+problem 10
+List<string> words = ["apple","fig","banana","kiwi","grape","mango","pear","plum"];
+
+Console.WriteLine("Filter words longer than 4 characters");
+var query1 = words.Where(w => w.Length > 4);
+foreach (var word in query1)
+{
+    Console.WriteLine(word);
+}
+Console.WriteLine("_____________________________");
+Console.WriteLine("Filter words at even indexes (0, 2, 4, 6...) using (item, index) overload");
+var query2 = words.Where((word, index) => index % 2 == 0);
+foreach (var word in query2)
+{
+    Console.WriteLine(word);
+}
+
+Console.WriteLine("_____________________________");
+Console.WriteLine("Filter words that are BOTH longer than 4 chars AND at an even index");
+var query3 = words.Where((word, index) => word.Length > 4 && index % 2 == 0);
+foreach (var word in query3)
+{
+    Console.WriteLine(word);
+}
+//What is the index of "mango" in the filtered result from step 1 ?  =>> 3
+
+
+*********************************************************************************************************************************
+problem 11
+
+
+
+Console.WriteLine("Flatten to a single list of ALL student names (with duplicates)");
+var query1 = courses.SelectMany(x  => x.Students);
+
+foreach (var course in query1)
+{
+    Console.WriteLine(course);
+}
+Console.WriteLine("__________________________________________________");
+Console.WriteLine("Get a distinct list of all student names");
+var query2 = courses.SelectMany(x => x.Students).Distinct();
+
+foreach (var course in query2)
+{
+    Console.WriteLine(course);
+}
+
+Console.WriteLine("__________________________________________________");
+Console.WriteLine("students who appear in MORE THAN ONE course");
+var query3 = courses.SelectMany(c => c.Students)
+                    .GroupBy(name => name)
+                    .Where(g => g.Count() > 1)
+                    .Select(g => g.Key);
+
+foreach (var course in query3)
+{
+    Console.WriteLine(course);
+}
+Console.WriteLine("__________________________________________________");
+Console.WriteLine("get (CourseName, StudentName) pairs");
+var query4 = courses.SelectMany(
+                                course => course.Students,            
+                                (course, student) => new               
+                                {
+                                    CourseName = course.Title,
+                                    StudentName = student
+                                }
+                            );
+foreach (var course in query4)
+{
+    Console.WriteLine(course);
+}
+
+
+*********************************************************************************************************************************
+problem 12
+
+ Console.WriteLine("get the TOP 2 highest-paid employees per department.");
+ var top2PerDept = employees.GroupBy(e => e.Department) // Deferred  
+     .SelectMany(g => g.OrderByDescending(e => e.Salary).Take(2)); // Deferred
+
+ foreach (var emp in top2PerDept)
+ {
+     Console.WriteLine(emp.Name +"");
+ }
+
+
+ 
+ Console.WriteLine("______________________________________________________--");
+ Console.WriteLine("From courses: build a Dictionary<string, int> of\r\n{ CourseName → StudentCount }, but only for courses with > 2 students.");
+
+ var courseStats = courses
+     .Where(c => c.Students.Count > 2) // Deferred: 
+     .ToDictionary(c => c.Title, c => c.Students.Count); // Immediate:
+ 
+ foreach (var pair in courseStats)
+ {
+     Console.WriteLine(pair.Key + " " + pair.Value);
+ }
+
+ Console.WriteLine("______________________________________________________--");
+
+
+ bool anyLowPaidEng = employees
+     .Where(e => e.Department == "Engineering")
+     .Any(e => e.Salary < 8000); // Immediate:
+ Console.WriteLine($"Does ANY employee in Engineering earn less than 8000?  {anyLowPaidEng}");
+
+ bool allHighPaidHR = employees
+     .Where(e => e.Department == "HR")
+     .All(e => e.Salary > 5500); // Immediate:
+ Console.WriteLine($"Do ALL HR employees earn more than 5500?  {allHighPaidHR}");
+ 
+
+ Console.WriteLine("______________________________________________________--");
+
+ Console.WriteLine("Project the top-2-per-dept result into:\r\n{ Rank, Name, Department, Salary, SeniorityLevel }\r\nwhere Rank resets per department (use indexed Select per group).--");
+
+
+ var finalReport = employees.GroupBy(e => e.Department)
+     .SelectMany(g => g.OrderByDescending(e => e.Salary)
+                       .Take(2)
+                       .Select((e, index) => new
+                       {
+                           Rank = index + 1, 
+                           e.Name,
+                           e.Department,
+                           e.Salary,
+                           SeniorityLevel = e.Salary >= 9000 ? "Senior" : "Mid"
+                       }));
+
+ foreach (var emp in finalReport)
+ {
+     Console.WriteLine($"{emp.Rank}  {emp.Name}  {emp.Department}  {emp.Salary}   {emp.SeniorityLevel}");
+ }
+
+
+
+
+
+
